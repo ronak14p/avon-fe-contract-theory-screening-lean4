@@ -1,0 +1,127 @@
+Agency.scoreMul {I : Type} {p : I → ℝ} (hp : ∀ (i : I), 0 < p i) (q : I → ℝ) (i : I) :
+  Agency.score p q i * p i = p i - q i
+Agency.scoreOrder {I : Type} {p q : I → ℝ} [LinearOrder I] (hp : ∀ (i : I), 0 < p i) :
+  Agency.MLRP p q ↔ Monotone (Agency.score p q)
+Agency.transferTest {I : Type} {p q : I → ℝ} [LinearOrder I] (hp : ∀ (i : I), 0 < p i) :
+  Agency.MLRP p q ↔ ∀ (i j : I), i ≤ j → ∀ (b : ℝ), 0 ≤ b → (p i - q i) * (b / p i) ≤ (p j - q j) * (b / p j)
+Agency.participation {I : Type} {p q w : I → ℝ} {c : ℝ} [Fintype I] (hq : ∀ (i : I), 0 ≤ q i)
+  (f : Agency.Feasible p q c w) : 0 ≤ Agency.cost p w - c
+Agency.possibleOnly {I : Type} {p q w : I → ℝ} {c : ℝ} [Fintype I] (hc : 0 < c) (f : Agency.Feasible p q c w) :
+  ∃ i, q i < p i
+Agency.peak {I : Type} {p q : I → ℝ} [Fintype I] (hp : ∀ (i : I), 0 < p i) (info : ∃ i, q i < p i) :
+  ∃ k, 0 < Agency.score p q k ∧ ∀ (i : I), Agency.score p q i ≤ Agency.score p q k
+Agency.gapIdentity {I : Type} {p : I → ℝ} [Fintype I] (hp : ∀ (i : I), 0 < p i) (q w : I → ℝ) (g c : ℝ) :
+  g * Agency.cost p w - c = Agency.gain p q w - c + ∑ i, (g - Agency.score p q i) * p i * w i
+Agency.sharp {I : Type} {p q w : I → ℝ} {c g : ℝ} [Fintype I] (hp : ∀ (i : I), 0 < p i) (hg : 0 < g)
+  (bound : ∀ (i : I), Agency.score p q i ≤ g) (f : Agency.Feasible p q c w) :
+  c / g ≤ Agency.cost p w ∧
+    c * (1 - g) / g ≤ Agency.cost p w - c ∧
+      (Agency.cost p w = c / g ↔ Agency.gain p q w = c ∧ ∀ (i : I), w i ≠ 0 → Agency.score p q i = g)
+Agency.attain {I : Type} {p q : I → ℝ} {c g : ℝ} [Fintype I] [DecidableEq I] (hp : ∀ (i : I), 0 < p i) (hc : 0 ≤ c)
+  (hg : 0 < g) {k : I} (hk : Agency.score p q k = g) :
+  Agency.Feasible p q c (Agency.bonus p c g k) ∧ Agency.cost p (Agency.bonus p c g k) = c / g
+Agency.minimumWage {I : Type} {p q : I → ℝ} {c : ℝ} [Fintype I] [DecidableEq I] (hp : ∀ (i : I), 0 < p i)
+  (hq : ∀ (i : I), 0 ≤ q i) (hc : 0 < c) (info : ∃ i, q i < p i) :
+  ∃ k,
+    0 < Agency.score p q k ∧
+      (∀ (i : I), Agency.score p q i ≤ Agency.score p q k) ∧
+        have g := Agency.score p q k;
+        have v := Agency.bonus p c g k;
+        Agency.Feasible p q c v ∧
+          0 ≤ Agency.cost p v - c ∧
+            Agency.cost p v = c / g ∧
+              Agency.cost p v - c = c * (1 - g) / g ∧
+                ∀ (u : I → ℝ),
+                  Agency.Feasible p q c u →
+                    Agency.cost p v ≤ Agency.cost p u ∧
+                      (Agency.cost p u = Agency.cost p v ↔
+                        Agency.gain p q u = c ∧ ∀ (i : I), u i ≠ 0 → Agency.score p q i = g)
+Agency.monotoneOptimum {I : Type} {p q : I → ℝ} {c g : ℝ} [Fintype I] [LinearOrder I] (hp : ∀ (i : I), 0 < p i)
+  (hc : 0 < c) (hg : 0 < g) (bound : ∀ (i : I), Agency.score p q i ≤ g) {t : I} (top : ∀ (i : I), i ≤ t) :
+  (∃ v, Agency.Feasible p q c v ∧ Agency.cost p v = c / g ∧ Monotone v) ↔ Agency.score p q t = g
+Agency.decompose {I : Type} {w : I → ℝ} [Fintype I] [LinearOrder I] (m : Monotone w) (l : ∀ (i : I), 0 ≤ w i) :
+  ∃ z, (∀ (i : I), 0 ≤ z i) ∧ ∀ (i : I), w i = ∑ j, if j ≤ i then z j else 0
+Agency.rearrange {I : Type} [Fintype I] [LinearOrder I] (p q z : I → ℝ) :
+  Agency.cost p (Agency.stairs z) = Agency.cost (Agency.tail p) z ∧
+    Agency.gain p q (Agency.stairs z) = Agency.gain (Agency.tail p) (Agency.tail q) z
+Agency.orderedMinimum {I : Type} {p q : I → ℝ} {c : ℝ} [Fintype I] [LinearOrder I] (hp : ∀ (i : I), 0 < p i)
+  (hc : 0 < c) (info : ∃ j, Agency.tail q j < Agency.tail p j) :
+  ∃ k,
+    0 < Agency.score (Agency.tail p) (Agency.tail q) k ∧
+      (∀ (i : I), Agency.score (Agency.tail p) (Agency.tail q) i ≤ Agency.score (Agency.tail p) (Agency.tail q) k) ∧
+        have g := Agency.score (Agency.tail p) (Agency.tail q) k;
+        have v := Agency.stairs (Agency.bonus (Agency.tail p) c g k);
+        Agency.Feasible p q c v ∧
+          Monotone v ∧
+            Agency.cost p v = c / g ∧ ∀ (u : I → ℝ), Agency.Feasible p q c u → Monotone u → c / g ≤ Agency.cost p u
+Agency.orderedPrice {I : Type} {p q : I → ℝ} {c : ℝ} [Fintype I] [LinearOrder I] (hp : ∀ (i : I), 0 < p i)
+  (hc : 0 < c) : (∃ v, Agency.Feasible p q c v ∧ Monotone v) ↔ ∃ j, Agency.tail q j < Agency.tail p j
+Screen.sorting {θ x u : Screen.Seq} {n : ℕ} (s : Screen.Strict n θ) (h : Screen.IC n θ x u) : Screen.Inc n x
+Screen.localBounds {θ x u : Screen.Seq} {n i j : ℕ} (s : Screen.Strict n θ) (m : Screen.Inc n x)
+  (lo : Screen.Down n θ x u) (hi : ∀ i < n, u (i + 1) - u i ≤ (θ (i + 1) - θ i) * x (i + 1)) (ij : i ≤ j) (hj : j ≤ n) :
+  (θ j - θ i) * x i ≤ u j - u i ∧ u j - u i ≤ (θ j - θ i) * x j
+Screen.bindingIC {θ x u : Screen.Seq} {n : ℕ} (s : Screen.Strict n θ) (m : Screen.Inc n x)
+  (bind : ∀ i < n, u (i + 1) - u i = (θ (i + 1) - θ i) * x i) : Screen.IC n θ x u
+Screen.rentStep (θ x : Screen.Seq) (i : ℕ) : Screen.rent θ x (i + 1) - Screen.rent θ x i = (θ (i + 1) - θ i) * x i
+Screen.rentFloor {θ x u : Screen.Seq} {n i : ℕ} (h : Screen.Down n θ x u) (ir : 0 ≤ u 0) (hi : i ≤ n) :
+  Screen.rent θ x i ≤ u i
+Screen.extract {θ x : Screen.Seq} {n : ℕ} (s : Screen.Strict n θ) (m : Screen.Inc n x) (p : Screen.NN n x) :
+  Screen.IC n θ x (Screen.rent θ x) ∧
+    Screen.NN n (Screen.rent θ x) ∧
+      ∀ (v : Screen.Seq), Screen.IC n θ x v → 0 ≤ v 0 → ∀ i ≤ n, θ i * x i - v i ≤ θ i * x i - Screen.rent θ x i
+Screen.cutTest {W : Screen.Seq} (θ : Screen.Seq) {a b : ℕ} (h : W b < W a) (t : ℝ) :
+  (t ≤ Screen.cut θ W a b ↔ Screen.line θ W b t ≤ Screen.line θ W a t) ∧
+    (t < Screen.cut θ W a b ↔ Screen.line θ W b t < Screen.line θ W a t) ∧
+      Screen.line θ W a (Screen.cut θ W a b) = Screen.line θ W b (Screen.cut θ W a b)
+Screen.construct {W : Screen.Seq} {n : ℕ} (θ : Screen.Seq) (w : Screen.Tails n W) (a : ℕ) (ha : a ≤ n + 1) :
+  ∃ r d, Screen.Cert n θ W a r d
+Screen.ordered {θ W r d : Screen.Seq} {n : ℕ} (C : Screen.Cert n θ W 0 r d) :
+  Screen.Inc n r ∧ Screen.Inc n (Screen.alloc r) ∧ Screen.NN n (Screen.alloc r)
+Screen.rightBound {θ W r d : Screen.Seq} {n i j : ℕ} (w : Screen.Tails n W) (C : Screen.Cert n θ W 0 r d) (ij : i ≤ j)
+  (jn : j ≤ n + 1) : Screen.line θ W j (r i) + d j ≤ Screen.line θ W i (r i) + d i
+Screen.witness {θ W r d : Screen.Seq} {n : ℕ} (C : Screen.Cert n θ W 0 r d) (i : ℕ) (hi : i ≤ n) :
+  ∃ b, i < b ∧ b ≤ n + 1 ∧ Screen.line θ W b (r i) = Screen.line θ W i (r i) + d i
+Screen.threshold {θ W r d : Screen.Seq} {n i : ℕ} (w : Screen.Tails n W) (C : Screen.Cert n θ W 0 r d) (hi : i < n) :
+  Screen.alloc r i < Screen.alloc r (i + 1) ↔
+    ∀ (b : ℕ), i + 1 < b → b ≤ n + 1 → Screen.alloc r i < Screen.cut θ W (i + 1) b
+Screen.distortion {θ W r d : Screen.Seq} {n : ℕ} (w : Screen.Tails n W) (C : Screen.Cert n θ W 0 r d)
+  (s : Screen.Strict n θ) (pos : ∀ k ≤ n, 0 < θ k) : Screen.alloc r n = θ n ∧ ∀ i < n, Screen.alloc r i < θ i
+Screen.accounting {W : Screen.Seq} {n : ℕ} (endW : W (n + 1) = 0) (θ y : Screen.Seq) :
+  Screen.profit n θ W y (Screen.rent θ y) = Screen.virtual n θ W y
+Screen.lossIdentity {θ W r d : Screen.Seq} {n : ℕ} (C : Screen.Cert n θ W 0 r d) (y : Screen.Seq) :
+  Screen.virtual n θ W (Screen.alloc r) - Screen.virtual n θ W y = ∑ i ∈ Finset.range (n + 1), Screen.loss W r d y i
+Screen.lossPositive {θ y W r d : Screen.Seq} {n i : ℕ} (w : Screen.Tails n W) (C : Screen.Cert n θ W 0 r d)
+  (m : Screen.Inc n y) (p : Screen.NN n y) (hi : i ≤ n) :
+  0 ≤ Screen.loss W r d y i ∧ (Screen.loss W r d y i = 0 → y i = Screen.alloc r i)
+Screen.profitGap {θ W r d : Screen.Seq} {n : ℕ} (w : Screen.Tails n W) (C : Screen.Cert n θ W 0 r d)
+  (y u : Screen.Seq) :
+  Screen.profit n θ W (Screen.alloc r) (Screen.rent θ (Screen.alloc r)) - Screen.profit n θ W y u =
+    ∑ i ∈ Finset.range (n + 1), (Screen.loss W r d y i + Screen.mass W i * (u i - Screen.rent θ y i))
+Screen.globalOptimal {θ y u W r d : Screen.Seq} {n : ℕ} (s : Screen.Strict n θ) (w : Screen.Tails n W)
+  (C : Screen.Cert n θ W 0 r d) (h : Screen.IC n θ y u) (p : Screen.NN n y) (ir : 0 ≤ u 0) :
+  Screen.profit n θ W y u ≤ Screen.profit n θ W (Screen.alloc r) (Screen.rent θ (Screen.alloc r)) ∧
+    (Screen.profit n θ W y u = Screen.profit n θ W (Screen.alloc r) (Screen.rent θ (Screen.alloc r)) →
+      ∀ i ≤ n, y i = Screen.alloc r i ∧ u i = Screen.rent θ (Screen.alloc r) i)
+Screen.levelTest {θ W r d : Screen.Seq} {n i : ℕ} (w : Screen.Tails n W) (C : Screen.Cert n θ W 0 r d) (hi : i ≤ n)
+  (t : ℝ) : Screen.alloc r i < t ↔ 0 < t ∧ ∀ a ≤ i, ∃ b, a < b ∧ b ≤ n + 1 ∧ Screen.cut θ W a b < t
+Screen.primitiveTest {θ W r d : Screen.Seq} {n i : ℕ} (w : Screen.Tails n W) (C : Screen.Cert n θ W 0 r d)
+  (hi : i < n) :
+  Screen.alloc r i < Screen.alloc r (i + 1) ↔
+    ∀ (b : ℕ),
+      i + 1 < b →
+        b ≤ n + 1 →
+          0 < Screen.cut θ W (i + 1) b ∧ ∀ a ≤ i, ∃ k, a < k ∧ k ≤ n + 1 ∧ Screen.cut θ W a k < Screen.cut θ W (i + 1) b
+Screen.optimalMenu {θ W : Screen.Seq} {n : ℕ} (s : Screen.Strict n θ) (w : Screen.Tails n W) :
+  ∃ r d,
+    Screen.Cert n θ W 0 r d ∧
+      have x := Screen.alloc r;
+      Screen.NN n x ∧
+        Screen.IC n θ x (Screen.rent θ x) ∧
+          Screen.NN n (Screen.rent θ x) ∧
+            ∀ (y u : Screen.Seq),
+              Screen.IC n θ y u →
+                Screen.NN n y →
+                  0 ≤ u 0 →
+                    Screen.profit n θ W y u ≤ Screen.profit n θ W x (Screen.rent θ x) ∧
+                      (Screen.profit n θ W y u = Screen.profit n θ W x (Screen.rent θ x) →
+                        ∀ i ≤ n, y i = x i ∧ u i = Screen.rent θ x i)

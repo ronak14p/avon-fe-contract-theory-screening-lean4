@@ -1,0 +1,574 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=1.04in,bottom=1.02in,left=1.14in,right=1.14in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,tikz,array,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The price of incentives on finite grids},pdfsubject={Contract theory, screening and limited liability}}
+\definecolor{ink}{HTML}{162D42}
+\definecolor{sea}{HTML}{006C69}
+\definecolor{clay}{HTML}{AB431E}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}The price of incentives on finite grids}
+\fancyhead[R]{\small\color{sea}Contract theory}
+\fancyfoot[C]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\parthead}[2]{\clearpage\noindent{\small\bfseries\color{sea}#1}\par
+\vspace{5pt}\noindent{\LARGE\bfseries\color{ink}#2}\par\vspace{9pt}}
+\newcommand{\lead}[1]{\par\medskip\noindent{\bfseries\color{ink}#1}\quad}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\IC}{\mathrm{IC}}
+\newcommand{\IR}{\mathrm{IR}}
+\newcommand{\id}[1]{\texttt{\small #1}}
+\newcommand{\pos}[1]{[#1]_+}
+\newtheoremstyle{result}{10pt}{6pt}{\itshape}{}{\color{sea}\bfseries}{.}{0.55em}{}
+\theoremstyle{result}\newtheorem{thm}{Theorem}
+\setlength{\parindent}{1em}\setlength{\parskip}{3.4pt}
+\linespread{1.075}\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\noindent{\small\bfseries\color{sea}ECONOMIC THEORY\hfill FORMAL METHODS}\par
+\vspace{5pt}\hrule height .7pt\vspace{20pt}
+\noindent{\huge\bfseries\color{ink}The price of incentives on finite grids}\par
+\vspace{7pt}
+\noindent{\large Limited liability, monotone bonuses and optimal screening}\par
+\vspace{19pt}
+\noindent{\bfseries\color{sea}Abstract}\par
+\noindent
+Two contracts can induce the same behavior and leave very different rents.
+We give exact loss formulas for two finite design problems. With hidden
+effort, every dollar of excess expected pay comes from slack incentives or
+payment on signals with inferior likelihood scores. Requiring wages to rise
+weakly with performance replaces point scores by upper-tail scores. With
+hidden values and quadratic quality costs, a seller loses profit through
+four channels, including a distinct cost of separating types inside a
+pool. A formula using only type values and tail masses determines which
+neighbors receive different qualities, even when virtual values fall or
+exclusion binds. We prove the results over real numbers in Lean 4, including
+existence of the finite pooling construction and uniqueness of the optimal
+direct menu on the type grid.
+
+\lead{Two decisions.}
+Suppose a contractor can be paid on any of three recorded outcomes. The
+middle outcome is the strongest evidence of effort. How much does it cost
+to promise that a better outcome will never lower pay? In the example on
+page 4, this promise raises the minimum expected wage from $4/3$ to $2$.
+The best admissible bonus pays equally on the two highest outcomes.
+
+Now suppose a seller can vary quality with a customer's reported value.
+The customer may choose any item on the menu. The seller may prefer to
+give two different types exactly the same item. On page 9, the lower
+qualities merge at a top-type mass of $3/5$ and vanish together at $15/4$.
+The intervening region has positive trade and genuine pooling.
+
+\lead{Scope and contribution.}
+The models have different privately held information. We solve them
+separately. In both, a feasible candidate comes with an identity that
+prices each departure from optimality. The classical ingredients are the
+likelihood-ratio principle, single crossing and isotonic regression.
+Our contribution is a machine-checked treatment of the equality cases,
+the order constraint and the pooling test with all finite boundaries
+included. Pages 10--11 record which assumptions each proof uses.
+
+\medskip\noindent{\small\color{ink}\textbf{Keywords}\quad
+Moral hazard, adverse selection, agency rents, ironing, Lean 4\quad
+\textbf{JEL}\quad D82, D86}
+
+\parthead{01 \quad HIDDEN ACTION}{Which signals deserve a bonus?}
+\noindent
+A risk-neutral agent chooses low or high effort, at costs $0$ and $c>0$.
+The principal wants high effort. The public signal takes values in a finite
+set $I$. Write $p_i>0$ and $q_i\ge0$ for the high- and low-effort laws,
+both of unit mass. A wage $w_i$ is payable on signal $i$. Liability is
+limited on the agent's side only. There is no wage ceiling. Set
+\[
+ C(w)=\sum_i p_iw_i,\qquad D(w)=\sum_i(p_i-q_i)w_i,\qquad
+ s_i=\frac{p_i-q_i}{p_i}.
+\]
+Feasibility means $w\ge0$ and $D(w)\ge c$. The reservation utility is zero.
+An indifferent agent takes the recommended action. Participation follows
+from $C(w)-c\ge\sum_i q_iw_i\ge0$. For positive cost some $p_i>q_i$
+is necessary. When this holds, put $g=\max_i s_i\in(0,1]$.
+
+\begin{thm}[Agency rent and all optimizers]
+The smallest expected wage is $c/g$. The smallest high-effort utility is
+$c(1-g)/g$. A feasible wage attains these bounds exactly when $D(w)=c$
+and it pays only at maximizers of $s$. For any such maximizer $k$, a
+solution is
+\[
+ w_k=\frac{c}{g p_k}=\frac{c}{p_k-q_k},\qquad w_i=0\quad(i\ne k).
+\]
+\end{thm}
+\begin{proof}
+For any score bound $g$, expansion gives the identity
+\begin{equation}
+ g C(w)-c=\underbrace{D(w)-c}_{\text{incentive slack}}
+             +\sum_i\underbrace{(g-s_i)p_iw_i}_{\text{loss on signal }i}.
+\end{equation}
+Every term is nonnegative for a feasible contract. Divide by $g$ for
+the cost bound and subtract $c$ for the utility bound. A zero sum forces
+every term to vanish. Since $p_i>0$, each nonzero payment must have
+$s_i=g$. Conversely these conditions give equality. Substituting the
+displayed single bonus yields $D=c$ and $C=c/g$.
+\end{proof}
+
+\lead{What makes rent unavoidable?}
+A signal that never occurs under low effort has $s_i=1$ and permits zero
+rent. If every $q_i$ is positive, some payment leaks to low effort and the
+bound is strictly positive. Several signals can share the maximal score.
+Splitting the same expected bonus among them preserves cost and incentives.
+For $c=0$ the zero contract works without information. All attainment
+claims here use weak incentive compatibility.
+
+\parthead{02 \quad ORDERED EVIDENCE}{Two different monotonicity tests}
+\noindent
+Let signals be linearly ordered with highest signal $t$. The monotone
+likelihood ratio property (MLRP) is the division-free condition
+\[
+ p_iq_j\le p_jq_i\quad\text{whenever }i\le j .
+\]
+This convention accommodates zero low-effort probabilities. It compares
+the evidence in every ordered pair. Whether one optimal wage is
+nondecreasing is a separate question.
+
+\begin{thm}[Transfers and attainment]
+MLRP is equivalent to nondecreasing scores. Equivalently, for every
+$i\le j$ and budget $b\ge0$, replacing a payment $b/p_i$ at $i$ by
+$b/p_j$ at $j$ weakly increases $D$. Under Theorem 1's assumptions, a
+nondecreasing wage attains $c/g$ if and only if $s_t=g$.
+\end{thm}
+\begin{proof}
+Multiplying $s_i\le s_j$ by $p_ip_j>0$ gives the cross-product condition.
+The transfer changes $D$ by $b(s_j-s_i)$. Necessity follows by setting
+$b=1$. For the last assertion, positive cost requires a positive wage
+somewhere. Monotonicity then forces a positive wage at $t$, which must
+maximize the score by (1). A single bonus at $t$ proves sufficiency.
+\end{proof}
+
+\lead{How much does an order restriction cost?}
+Write $P_j=\sum_{i\ge j}p_i$ and $Q_j=\sum_{i\ge j}q_i$. Every
+nonnegative, nondecreasing wage has a representation
+$w_i=\sum_{j\le i}z_j$ with $z_j\ge0$. Take the initial level and
+successive increments. Conversely these increments always give an
+admissible wage shape. Exchanging two finite sums yields
+\[
+ C=\sum_jP_jz_j,\qquad D=\sum_j(P_j-Q_j)z_j.
+\]
+\begin{thm}[Optimal threshold bonus]
+For $c>0$, a nondecreasing feasible contract exists exactly when some
+$P_j>Q_j$. In that case let $h=\max_j(1-Q_j/P_j)$. The minimum is $c/h$.
+At a maximizing $k$, pay $c/(P_k-Q_k)$ on every outcome $i\ge k$ and
+zero elsewhere.
+\end{thm}
+\begin{proof}
+If every tail difference is nonpositive then $D\le0$. Otherwise apply
+(1) to the increments with weights $P,Q$. The identity needs no
+normalization. The specified single increment binds the constraint.
+\end{proof}
+
+\parthead{03 \quad THE WAGE FRONTIER}{When the middle signal is most informative}
+\noindent
+Take $c=1$, three ordered signals, $p=(1/3,1/3,1/3)$ and
+\[
+ q=(1/3+t,\ 1/12,\ 7/12-t),\qquad 1/8\le t\le 7/12.
+\]
+As $t$ increases, low effort shifts probability from the best outcome
+to the worst. The middle outcome has a fixed score of $3/4$. The top
+score is $3t-3/4$. For the upper pair together the score is $3t/2$.
+The lowest signal has negative score and the full tail has score zero.
+Thus the two relevant denominators are
+\[
+ g=\max\{3/4,3t-3/4\},\qquad h=\max\{3t/2,3t-3/4\}.
+\]
+\begin{center}\input{wages.tex}\end{center}
+\noindent{\small\textbf{Figure 1.} Minimum cost under both wage policies.
+At $t=1/2$ the two highest scores tie. Above that point the top bonus
+solves both problems. Curves join 45 rational evaluations.}\par
+
+\lead{One contract audit.}
+At $t=1/3$ the unconstrained bonus vector is $(0,4,0)$. Its low-effort
+expectation is $1/3$. The cheapest nondecreasing wage is $(0,3,3)$,
+with low-effort expectation $1$. Both contracts deliver incentive gain
+one. The increase $2/3$ in expected cost goes entirely to rent.
+
+\lead{Why the converse matters.}
+With the same $p$ but $q=(1/3,1/2,1/6)$, the scores are
+$(0,-1/2,1/2)$. Paying only the top signal is optimal.
+Conversely, $q=(1/6,1/3,1/2)$ makes the bottom outcome informative
+for high effort while every tail difference is nonpositive. Here the
+order requirement rules out implementation at any positive cost.
+
+\parthead{04 \quad HIDDEN VALUES}{The least expensive way to tell the truth}
+\noindent
+Types are $\theta_0<\cdots<\theta_n$. A buyer of type $i$ taking item $j$
+gets $\theta_i x_j-t_j$, where $x_j\ge0$ is quality and $t_j$ is money
+paid to the seller. Set $u_i=\theta_i x_i-t_i$ and
+$\Delta_i=\theta_{i+1}-\theta_i$. Truthful choice and participation mean
+\[
+ u_i\ge u_j+(\theta_i-\theta_j)x_j\quad\text{for all }i,j,
+ \qquad u_i\ge0 .
+\]
+The first inequality is global IC. Higher types value a quality increment
+more, the single-crossing property. Adding the two IC inequalities for
+$i<j$ yields $(\theta_j-\theta_i)(x_j-x_i)\ge0$, so quality must rise
+weakly. Equal quality then forces equal payments.
+
+\begin{thm}[Local tests and exact extraction]
+For nondecreasing $x$ the adjacent intervals
+\[
+ \Delta_i x_i\le u_{i+1}-u_i\le\Delta_i x_{i+1}\qquad(i<n)
+\]
+suffice for global IC. Binding just the lower inequalities suffices as
+well. Among IC menus with $u_0\ge0$, the coordinatewise minimum utility
+and maximum payment at a given nonnegative, nondecreasing $x$ are
+\[
+ R_i(x)=\sum_{k<i}\Delta_k x_k,\qquad
+ t_i^{\max}(x)=\theta_i x_i-R_i(x).
+\]
+These bounds are attained simultaneously and satisfy participation.
+\end{thm}
+\begin{proof}
+For $i<j$, sum the intervals between the two indices. Each lower term is
+at least $\Delta_k x_i$ and each upper term at most $\Delta_k x_j$.
+Telescoping gives
+\[
+ (\theta_j-\theta_i)x_i\le u_j-u_i\le(\theta_j-\theta_i)x_j.
+\]
+These are exactly the two IC comparisons. A binding lower inequality
+implies the corresponding upper bound by monotonicity. Adding the lower
+bounds from type zero proves $u_i\ge R_i(x)$. Setting $u=R(x)$ realizes
+every lower bound, with $R_0=0$ and nonnegative increments. Subtraction
+from gross value gives the payment formula.
+\end{proof}
+
+\lead{The direction of the inequality matters.}
+Take $\theta=(1,2)$, $x=(1,2)$ and $u=(0,3)$. The downward IC inequality
+holds, but the lower type gains $3-2=1$ by trading up. Weak downward
+inequalities alone bound rents. To construct a truthful menu from them
+we use equality at every step.
+
+\parthead{05 \quad OPTIMAL MENUS}{Constructing pools from tail masses}
+\noindent
+Quality costs $x^2/2$. The mass $m_i$ at each type is positive. Let
+$W_i=\sum_{j\ge i}m_j$, $W_{n+1}=0$ and set $\theta_{n+1}=0$ by
+convention. Profit is $\Pi(x,u)=\sum_i m_i(\theta_i x_i-x_i^2/2-u_i)$.
+For minimum rents, each increment $\Delta_i x_i$ is received by mass
+$W_{i+1}$. Consequently
+\begin{align*}
+ V(x):=\Pi(x,R(x))&=\sum_i m_i(v_i x_i-x_i^2/2),\\
+ m_i v_i&=W_i\theta_i-W_{i+1}\theta_{i+1}.
+\end{align*}
+For $i<n$, the virtual value $v_i=\theta_i-W_{i+1}\Delta_i/m_i$ corrects
+for rent. It can fall with type. Define tail lines and intersections
+\[
+ L_a(t)=W_a(\theta_a-t),\qquad
+ K_{ab}=\frac{W_a\theta_a-W_b\theta_b}{W_a-W_b}
+ \quad(0\le a<b\le n+1).
+\]
+The intersection is also the mass-weighted mean of $v_a,\ldots,v_{b-1}$.
+In particular $L_a(t)\ge L_b(t)$ exactly when $t\le K_{ab}$.
+
+\begin{thm}[Finite construction]
+Start at $a=0$. Choose any $b>a$ minimizing $K_{ab}$, assign
+$r_i=K_{ab}$ for $a\le i<b$ and restart at $b$ until $n+1$.
+The raw levels $r$ are nondecreasing. There are numbers $d_i\ge0$ with
+$d_0=d_{n+1}=0$ satisfying
+\begin{equation}
+ d_{i+1}-d_i=m_i(v_i-r_i),\qquad
+ d_{i+1}(r_{i+1}-r_i)=0\quad(i<n). 
+\end{equation}
+The first equality also holds at $i=n$.
+\end{thm}
+\begin{proof}
+On a selected block put $z=K_{ab}$ and $d_i=L_a(z)-L_i(z)$ for
+$a\le i\le b$. Minimality implies $L_a(z)\ge L_j(z)$ for every $j>a$.
+Both endpoints give zero, so the blocks agree at every shared endpoint.
+Subtract successive values to obtain the first equality. A nonzero
+interior multiplier is inside a constant block. Finally $L_b(z)=L_a(z)$
+implies $L_b(z)\ge L_j(z)$ for all $j>b$. Hence every next crossing
+$K_{bj}$ is at least $z$. The start index increases strictly, proving
+termination.
+\end{proof}
+
+\parthead{06 \quad PROFIT AND UNIQUENESS}{Four sources of lost profit}
+\noindent
+Set $x_i=\pos{r_i}=\max\{0,r_i\}$ and charge $t_i^{\max}(x)$.
+Clipping preserves order. Theorem 4 therefore gives an IC and individually
+rational menu, including when a whole initial block receives zero.
+
+\begin{thm}[Exact profit difference]
+For every competing allocation $y$ and utility vector $u$,
+\begin{align}
+ \Pi(x,R(x))-\Pi(y,u)
+ &=\sum_{i=0}^n \frac{m_i}{2}(y_i-x_i)^2
+   +\sum_{i=0}^n m_i(x_i-r_i)y_i \notag\\
+ &\quad+\sum_{i=0}^{n-1}d_{i+1}(y_{i+1}-y_i)
+   +\sum_{i=0}^n m_i\bigl(u_i-R_i(y)\bigr). 
+\end{align}
+If the competitor is IC, $y\ge0$ and $u_0\ge0$, each summand is
+nonnegative. The constructed menu is the unique profit maximizer on the
+type grid, in both quality and payment.
+\end{thm}
+\begin{proof}
+Replacing $u$ by $R(y)$ accounts for the last term. In the difference of
+virtual profits, expand each quadratic around $x_i$ to obtain
+\[
+ V(x)-V(y)=\sum_i m_i\left[\tfrac12(y_i-x_i)^2+
+                         (v_i-x_i)(x_i-y_i)\right].
+\]
+Split $v_i-x_i$ at $r_i$. Since $(x_i-r_i)x_i=0$, the clipping part
+is $(x_i-r_i)y_i$. The remaining part is
+\[
+ \sum_{i=0}^n(d_{i+1}-d_i)(x_i-y_i)
+ =\sum_{i=0}^{n-1}d_{i+1}\bigl((y_{i+1}-y_i)-(x_{i+1}-x_i)\bigr).
+\]
+The boundary terms vanish. By (2), the weighted increments of $x$ vanish.
+This proves (3). An IC competitor is sorted, and its utilities dominate
+$R(y)$. Thus all four terms are nonnegative. Positive masses and equality
+force $y=x$ by the squares and $u=R(x)$ by the final sum.
+\end{proof}
+
+\lead{Interpreting the identity.}
+A quality error always has a quadratic cost. Serving excluded types can
+also have a first-order cost when their raw levels are negative. A quality
+jump inside a pool carries a linear cost if its boundary multiplier is
+positive. The last term prices utility above the least truthful schedule.
+A tie in raw levels can have a zero multiplier, so a pool need not carry a
+strictly positive linear penalty.
+
+\parthead{07 \quad EXACT BOUNDARIES}{A test for separation before solving the menu}
+\noindent
+For each starting type $a$ compute the lowest crossing to its right,
+$B_a=\min_{a<b\le n+1}K_{ab}$. These numbers use only the primitive type
+values and masses. They need not be increasing.
+\begin{thm}[Pooling threshold and distortion]
+The unique optimal quality and the exact separation rule are
+\begin{align*}
+ x_i&=\max\{0,B_0,\ldots,B_i\},\\
+ x_{i+1}>x_i&\quad\Longleftrightarrow\quad B_{i+1}>\max\{0,B_0,\ldots,B_i\}.
+\end{align*}
+A weak reverse inequality, including equality, means pooling. When all
+types are positive, $x_n=\theta_n$ and $x_i<\theta_i$ for every $i<n$.
+\end{thm}
+\begin{proof}
+Fix $a$. Follow the constant raw level $r_a$ until the first subsequent
+zero multiplier $d_b$, which exists since $d_{n+1}=0$. By (2) and
+telescoping,
+\[
+ L_b(r_a)=L_a(r_a)+d_a .
+\]
+Thus $B_a\le K_{ab}\le r_a$. For the reverse direction at a block start,
+$d_a=0$. For any $j>a$, use $r_k\ge r_a$ for $a\le k<j$ to obtain
+\[
+ L_a(r_a)-L_j(r_a)
+ =\sum_{k=a}^{j-1}m_k(v_k-r_a)\ge d_j-d_a\ge0 .
+\]
+Hence $B_a=r_a$ at every start. Within a block $B_a\le r_a$, and the
+block's first index already achieves its level. Taking the running maximum
+and clipping proves the formula. Its strict increases give the test.
+
+For $a<n$, $B_a\le K_{a,a+1}=v_a<\theta_a$ because the next tail mass
+and type gap are positive. All terms in the maximum for $i<n$ are
+strictly below $\theta_i$ when $\theta_i>0$. At the top,
+$B_n=K_{n,n+1}=\theta_n$ dominates every earlier term.
+\end{proof}
+
+\lead{Efficiency benchmark.}
+A seller observing type could extract all surplus. Maximizing
+$\theta_i x-x^2/2=\theta_i^2/2-(x-\theta_i)^2/2$ over $x\ge0$ yields
+$\pos{\theta_i}$. The theorem's positivity assumption permits a strict
+comparison at every lower type. A nonpositive type already has efficient
+quality zero.
+
+\parthead{08 \quad A THREE-TYPE FRONTIER}{Pooling can precede exclusion}
+\noindent
+Set $\theta=(5,6,9)$ and $m=(2,1,k)$ with $k>0$. Masses are in common
+units, so dividing them all by $3+k$ leaves the crossings unchanged.
+The three adjacent virtual values are $9/2-k/2$, $6-3k$ and $9$.
+The first two cross at $k=3/5$. Their weighted mean is $5-4k/3$.
+In the running-maximum formula the lower two qualities are
+\[
+ (x_0,x_1)=
+ \begin{cases}
+ (9/2-k/2,\ 6-3k),&0<k<3/5,\\
+ (z,z),\quad z=\pos{5-4k/3},&k\ge3/5 .
+ \end{cases}
+\]
+\begin{center}\input{quality.tex}\end{center}
+\noindent{\small\textbf{Figure 2.} Lower qualities at 80 positive values of
+$k$. At the first dashed line the two qualities coincide. At the second
+they reach zero. Top quality stays at nine throughout.}\par
+
+\lead{A numerical audit of (3).}
+At $k=3/2$, quality is $(3,3,9)$ and utility is $(0,3,12)$.
+Payments are $(15,15,69)$ and unnormalized profit is $297/4$.
+The internal multiplier is $d_1=2(15/4-3)=3/2$, with $d_2=0$.
+For the alternative $y=(2,4,8)$ give every buyer one extra utility unit
+above $R(y)=(0,2,14)$. The four losses are
+\[
+ \underbrace{9/4}_{\text{quality}}+
+ \underbrace{0}_{\text{clipping}}+
+ \underbrace{3}_{\text{split}}+
+ \underbrace{9/2}_{\text{extra utility}}=39/4 .
+\]
+The alternative remains truthful. Its middle quality differs from the
+lowest by two, explaining the separate $2d_1$ charge.
+
+\parthead{A \quad GRANULAR ASSUMPTION RECORD}{Hidden action}
+\noindent
+The following tables list all named Lean theorems. Each row gives the
+hypotheses in its declaration. Unrestricted arguments have the types
+in the model and impose no extra condition. Scalars are real. Full
+machine-printed signatures accompany the paper in \id{statements.txt}.
+
+\lead{Notation for \lean{Agency}.}
+$I$ is a type. Write $F$ for \id{Fintype}, $O$ for \id{LinearOrder}
+and $E$ for \id{DecidableEq} on $I$. Write $P^+$ for $p_i>0$ at
+every signal, $A$ for $\exists i,\ q_i<p_i$, $A_T$ for
+$\exists j,\ Q_j<P_j$ and $U_g$ for $\forall i,\ s_i\le g$.
+The predicate $H(w)$ is \id{Feasible}, namely $w\ge0$ and $c\le D(w)$.
+An upward arrow denotes weak monotonicity.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.32}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+\textbf{Declaration}&\textbf{Exact hypotheses}&\textbf{Use}\\
+\midrule
+\id{scoreMul}&$P^+$&Score identity\\
+\id{scoreOrder}&$O,\ P^+$&MLRP and score order\\
+\id{transferTest}&$O,\ P^+$&Pairwise transfer test\\
+\id{participation}&$F,\ q\ge0,\ H(w)$&Participation\\
+\id{possibleOnly}&$F,\ c>0,\ H(w)$&Necessary information\\
+\id{peak}&$F,\ P^+,\ A$&Positive maximizing score\\
+\id{gapIdentity}&$F,\ P^+$&Identity (1)\\
+\id{sharp}&$F,\ P^+,\ g>0,\ U_g,\ H(w)$&Cost, rent and equality\\
+\id{attain}&$F,\ E,\ P^+,\ c\ge0,\ g>0,\ s_k=g$&Single-signal witness\\
+\id{minimumWage}&$F,\ E,\ P^+,\ q\ge0,\ c>0,\ A$&Optimum and all ties\\
+\id{monotoneOptimum}&$F,\ O,\ P^+,\ c>0,\ g>0,\ U_g,$&Top-score test\\
+&$\forall i,\ i\le t$&\\
+\id{decompose}&$F,\ O,\ w\uparrow,\ w\ge0$&Wage increments\\
+\id{rearrange}&$F,\ O$&Tail-sum identities\\
+\id{orderedMinimum}&$F,\ O,\ P^+,\ c>0,\ A_T$&Optimal ordered wage\\
+\id{orderedPrice}&$F,\ O,\ P^+,\ c>0$&Ordered feasibility\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\lead{Reading the weaker algebraic statements.}
+A probability interpretation
+uses normalized laws, but the proof of (1) applies to arbitrary real
+weights with $P^+$. This explains why it also applies to overlapping
+upper tails. The declaration \id{attain} constructs a wage at a specified
+positive score. Its optimality also uses \id{sharp} with the upper
+bound $U_g$. The top-score test assumes only this upper bound and
+compares attainment at the proposed price $c/g$.
+
+\parthead{B \quad GRANULAR ASSUMPTION RECORD}{Screening}
+\noindent
+In \lean{Screen}, indices are natural numbers and sequences are functions
+$\mathbb N\to\R$. Economic constraints apply on $0,\ldots,n$.
+Write $S$ for strict increase of $\theta$, $M(x)$ for weak increase,
+$N(x)$ for nonnegativity, $I(x,u)$ for global IC and $D(x,u)$ for
+all adjacent lower inequalities. Let $U(x,u)$ denote all adjacent upper
+inequalities and $E(x,u)$ all adjacent lower equalities. $T$ means
+$W_{n+1}=0$ and $W_b<W_a$ whenever $a<b\le n+1$.
+
+\lead{Certificate.}
+$C$ denotes \id{Cert} at start zero. For a general start $a$, it
+requires $d_a=d_{n+1}=0$, $d_i\ge0$ through $n+1$, balance in (2)
+through $n$, and for $a\le i<n$, $r_i\le r_{i+1}$ with $d_{i+1}=0$
+or $r_i=r_{i+1}$. If $a\le n$, some $a<b\le n+1$ must satisfy
+$r_a=K_{ab}$. Balance is written as the difference of the two tail
+lines at $r_i$. The construction proves all these conditions.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.20}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+\textbf{Declaration}&\textbf{Exact hypotheses}&\textbf{Use}\\
+\midrule
+\id{sorting}&$S,\ I(x,u)$&Necessary order\\
+\id{localBounds}&$S,\ M(x),\ D(x,u),\ U(x,u),\ i\le j\le n$&Pairwise bounds\\
+\id{bindingIC}&$S,\ M(x),\ E(x,u)$&Global IC\\
+\id{rentStep}&None&Rent increments\\
+\id{rentFloor}&$D(x,u),\ u_0\ge0,\ i\le n$&Lower bound\\
+\id{extract}&$S,\ M(x),\ N(x)$&Attainment and prices\\
+\id{cutTest}&$W_b<W_a$&Crossing equivalences\\
+\id{construct}&$T,\ a\le n+1$&Certificate existence\\
+\id{ordered}&$C$&Raw and clipped order\\
+\id{rightBound}&$T,\ C,\ i\le j\le n+1$&Rightward comparison\\
+\id{witness}&$C,\ i\le n$&Later crossing witness\\
+\id{threshold}&$T,\ C,\ i<n$&Separation at $x_i$\\
+\id{distortion}&$T,\ C,\ S,\ \forall k\le n,\ \theta_k>0$&Efficiency comparison\\
+\id{accounting}&$W_{n+1}=0$&Virtual profit\\
+\id{lossIdentity}&$C$&Virtual loss\\
+\id{lossPositive}&$T,\ C,\ M(y),\ N(y),\ i\le n$&Sign and equality\\
+\id{profitGap}&$T,\ C$&Identity (3)\\
+\id{globalOptimal}&$S,\ T,\ C,\ I(y,u),\ N(y),\ u_0\ge0$&Optimality and ties\\
+\id{optimalMenu}&$S,\ T$&Existence and uniqueness\\
+\id{levelTest}&$T,\ C,\ i\le n$&Running maximum\\
+\id{primitiveTest}&$T,\ C,\ i<n$&Primitive threshold\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+The last two tests use quantifiers over crossings to express finite
+extrema. Equality of the strict sublevel tests for every real cutoff
+determines the level uniquely.
+
+\parthead{C \quad METHOD AND CONTEXT}{What the proofs cover}
+\noindent
+Holmstr\"om (1979) studies the value of information for incentives.
+Innes (1990) examines limited liability with risk neutrality and
+distinguishes contract forms under different restrictions on investor
+payoffs. Our order restriction concerns the agent's wage. We impose
+neither a principal liability constraint nor a restriction on net investor
+returns. Calling the threshold bonus a debt contract would therefore
+require additional structure.
+
+The quality model follows the vertical differentiation approach of Mussa
+and Rosen (1978). Baron and Myerson (1982) study regulation under private
+costs. The common issue is the informational rent created by adjacent
+types. Here the private parameter raises willingness to pay, and the
+seller maximizes profit. Completing squares in $V$ gives weighted isotonic
+regression with a nonnegative lower bound, linking (2) to the dual
+approach of Barlow and Brunk (1972).
+
+\lead{Where the formulas apply.}
+For delegated work, the signal must be observable to the contracting
+parties and tied to an enforceable payment. A hidden action changes
+the signal law, whereas a private valuation changes which item a buyer
+selects. These calculations do not solve their joint design. Risk
+aversion, strict implementation, privately chosen monitoring and
+capacity constraints would each change the optimization problem.
+
+\lead{Verification.}
+Lean 4.33.1 and Mathlib check 36 named theorems over the reals.
+The dependency audit reports only \id{propext}, \id{Classical.choice}
+and \id{Quot.sound}. Numerical illustrations are separate rational
+checks. The companion program compares 945 pairs of three-signal laws
+and examines 8,952 feasible grid wages. It tests 3,366 type grids of
+up to five types using adjacent pooling, the crossing formula and
+enumeration of consecutive partitions. These checks also regenerate
+the two vector figures.
+
+\lead{References.}\par
+\begingroup\small\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\hangindent=1em Barlow, R. E., and H. D. Brunk (1972).
+\href{https://doi.org/10.1080/01621459.1972.10481216}{The isotonic regression problem and its dual}.
+\emph{Journal of the American Statistical Association} 67, 140--147.\par
+\hangindent=1em Baron, D. P., and R. B. Myerson (1982).
+\href{https://doi.org/10.2307/1912769}{Regulating a monopolist with unknown costs}.
+\emph{Econometrica} 50, 911--930.\par
+\hangindent=1em Holmstr\"om, B. (1979).
+\href{https://doi.org/10.2307/3003320}{Moral hazard and observability}.
+\emph{Bell Journal of Economics} 10, 74--91.\par
+\hangindent=1em Innes, R. D. (1990).
+\href{https://doi.org/10.1016/0022-0531(90)90066-S}{Limited liability and incentive contracting with ex-ante action choices}.
+\emph{Journal of Economic Theory} 52, 45--67.\par
+\hangindent=1em Mussa, M., and S. Rosen (1978).
+\href{https://doi.org/10.1016/0022-0531(78)90085-6}{Monopoly and product quality}.
+\emph{Journal of Economic Theory} 18, 301--317.\par
+\endgroup
+\end{document}

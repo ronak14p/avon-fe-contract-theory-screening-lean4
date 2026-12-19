@@ -1,0 +1,4 @@
+PASS agency | 945 distribution pairs | 8952 feasible grid wages | 276 attainments
+PASS screening | 3366 grids | 480 positive pools | 3106 with exclusion
+PASS worked menu | allocation 3,3,9 | rents 0,3,12 | profit 297/4 | loss 39/4
+PASS figures | 45 wage points | 80 menu points | exact knots included
